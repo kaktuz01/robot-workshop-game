@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Мастерская роботов</title>
+<meta name="claude:search" content="Игра-тайкун про мастерскую роботов: 3D-цех с конвейерами, прессами, роборуками и покраской. Игрок собирает роботов, улучшает станции, нанимает операторов, выполняет заказы и открывает новые фабрики. Idle, кликер, экономическая стратегия на русском, работает на телефоне.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="description" content="Соберите свою мастерскую роботов: от первого Пылика до робота-астронавта.">
+<meta name="theme-color" content="#23a99e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Роботы">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <main id="stage">
+    <canvas id="view" tabindex="0" aria-label="Цех. Нажимайте, чтобы ускорить линию, листайте вверх и вниз, чтобы перейти к другой линии"></canvas>
+    <div id="floats" aria-hidden="true"></div>
+    <button id="jam" class="jam" hidden aria-label="Починить станок"><svg viewBox="0 0 24 24"><path d="M21 6.5a5.5 5.5 0 0 1-7.6 5.1L6.6 18.4a2 2 0 0 1-2.9-2.9l6.8-6.8A5.5 5.5 0 0 1 17.6 2l-3.2 3.2.9 3 3 .9L21 6.5z"/></svg></button>
+    <div id="hand" aria-hidden="true" hidden><i></i></div>
+    <div id="lift">
+      <button id="up" aria-label="Следующая линия"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button>
+      <button id="down" aria-label="Предыдущая линия"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
+    </div>
+    <div id="tip" role="status" hidden></div>
+    <div id="toast" role="status"></div>
+  </main>
+
+  <section id="dock" aria-label="Линия">
+    <div id="line">
+      <header>
+        <img id="l-img" alt="" width="60" height="60">
+        <div class="who"><h2 id="l-name"></h2><p id="l-rate"></p></div>
+        <button id="hire" class="buy"><small>Нанять оператора</small><b></b></button>
+        <div id="worker"><img alt="" data-icon="worker" width="38" height="38"><span>Работает сама</span></div>
+      </header>
+      <div class="bulk" role="group" aria-label="Сколько уровней покупать">
+        <span>Улучшения</span><button data-bulk="1">×1</button><button data-bulk="10">×10</button><button data-bulk="max">Макс.</button>
+      </div>
+      <div id="ups"></div>
+    </div>
+    <div id="lock" hidden>
+      <img id="k-img" alt="" width="120" height="120">
+      <div><h2 id="k-name"></h2><p id="k-text"></p><button id="open" class="buy wide"><small>Построить линию</small><b></b></button></div>
+    </div>
+  </section>
+
+  <section id="sheet" hidden aria-live="off"></section>
+
+  <div id="hud">
+    <div class="money"><img alt="Монеты" data-icon="coin" width="40" height="40"><div><b id="money">0</b><small id="income"></small></div></div>
+    <div class="right"><div class="chips"><img alt="Чипы" data-icon="chip" width="30" height="30"><b id="chips">0</b></div>
+      <button id="gear" aria-label="Настройки"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.4"/><circle cx="9" cy="17" r="2.4"/></svg></button></div>
+    <div id="pills"></div>
+  </div>
+
+  <nav id="tabs" aria-label="Разделы">
+    <button data-tab="" class="on"><svg viewBox="0 0 24 24"><path d="M3 20V9l5 3.5V9l5 3.5V5h5l1.5 15z"/></svg><span>Цех</span></button>
+    <button data-tab="orders"><svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/></svg><span>Заказы</span><i></i></button>
+    <button data-tab="lab"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.4 9A2 2 0 0 0 6.3 21h11.400a2 2 0 0 0 1.7-3L14 9V3M7.5 15h9"/></svg><span>Лаборатория</span><i></i></button>
+    <button data-tab="goals"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5H4c0 3 1 5 3.4 5M17 5h3c0 3-1 5-3.4 5M12 14v4M8 20h8"/></svg><span>Цели</span><i></i></button>
+    <button data-tab="move"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span>Переезд</span><i></i></button>
+  </nav>
+
+  <div id="modal" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="m-title"></div></div>
+  <div id="boot"><div class="gear"></div><h1>Мастерская роботов</h1><p>Разогреваем станки</p></div>
+</div>
+<script type="module" src="js/main.js"></script>
+<noscript>Для игры нужен JavaScript.</noscript>
+</body>
+</html>
